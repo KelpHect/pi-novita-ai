@@ -1,0 +1,18 @@
+schema: 1
+on:
+  push: { branches: [main] }
+  pull_request: {}
+jobs:
+  verify:
+    image: "node:${{ matrix.node }}"
+    runs_on: { labels: [egress] }
+    matrix: { node: ["22.19.0", "24"] }
+    env: { HOME: /tmp, npm_config_cache: /cache/npm }
+    cache:
+      - name: npm
+        class: downloads
+        key: "npm-${{ hash_files('package-lock.json') }}"
+        paths: [/cache/npm]
+    steps:
+      - { id: install, run: npm ci }
+      - { id: verify, run: npm run verify }
